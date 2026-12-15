@@ -1,3 +1,4 @@
+﻿import { useAuth } from "@clerk/react";
 import { useState } from "react";
 import type { FormEvent } from "react";
 import type { Department } from "../../../types/department";
@@ -16,6 +17,7 @@ export function EmployeeForm({
     departments,
     onEmployeeAdded
 }: EmployeeFormProps) {
+    const { getToken } = useAuth();
     const firstName = useFormInput();
     const lastName = useFormInput();
     const department = useFormInput();
@@ -54,11 +56,12 @@ export function EmployeeForm({
         setIsSubmitting(true);
 
         try {
+            const token = await getToken();
+            if (!token) throw new Error("Please sign in first.");
             await addEmployee(
                 firstName.value,
                 lastName.value,
-                department.value
-            );
+                department.value, token);
 
             firstName.reset();
             lastName.reset();

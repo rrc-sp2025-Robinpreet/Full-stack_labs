@@ -1,4 +1,4 @@
-import type { Role } from "../types/role";
+﻿import type { Role } from "../types/role";
 
 const API_URL = "http://localhost:3001/api";
 
@@ -15,12 +15,11 @@ export async function getRoles(): Promise<Role[]> {
 export async function createOrganizationEmployee(
     firstName: string,
     lastName: string,
-    roleTitle: string
-): Promise<Role> {
+    roleTitle: string, token: string): Promise<Role> {
     const response = await fetch(`${API_URL}/roles`, {
         method: "POST",
         headers: {
-            "Content-Type": "application/json"
+            "Content-Type": "application/json", Authorization: `Bearer ${token}`
         },
         body: JSON.stringify({
             firstName,

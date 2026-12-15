@@ -1,4 +1,4 @@
-import type { Department } from "../types/department";
+﻿import type { Department } from "../types/department";
 import type { Employee } from "../types/employee";
 import { createEmployee } from "../repositories/employeeRepo";
 
@@ -16,8 +16,7 @@ export function validateEmployee(
     }
 
     const departmentExists = departments.some(
-        d => d.name === departmentName
-    );
+        d => d.name === departmentName);
 
     if (!departmentExists) {
         errors.push("Please select a valid department.");
@@ -29,11 +28,11 @@ export function validateEmployee(
 export async function addEmployee(
     firstName: string,
     lastName: string,
-    departmentName: string
+    departmentName: string, token: string
 ): Promise<Employee> {
     return createEmployee(
         firstName,
         lastName,
-        departmentName
-    );
+        departmentName, token);
 }
+

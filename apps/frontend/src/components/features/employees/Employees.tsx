@@ -1,3 +1,4 @@
+﻿import { AuthenticatedForm } from "../AuthenticatedForm";
 import { useEffect, useState } from "react";
 import { getDepartments } from "../../../repositories/employeeRepo";
 import type { Department } from "../../../types/department";
@@ -51,10 +52,10 @@ export function Employees() {
                 ))}
             </section>
 
-            <EmployeeForm
+            <AuthenticatedForm><EmployeeForm
                 departments={departments}
                 onEmployeeAdded={refreshEmployees}
-            />
+            /></AuthenticatedForm>
         </main>
     );
 }

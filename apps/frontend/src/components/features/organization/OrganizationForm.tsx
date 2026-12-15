@@ -1,3 +1,4 @@
+﻿import { useAuth } from "@clerk/react";
 import { useFormInput } from "../../../hooks/useFormInput";
 import { useFormSubmit } from "../../../hooks/useFormSubmit";
 import type { Role } from "../../../types/role";
@@ -15,6 +16,7 @@ export function OrganizationForm({
     roles,
     onEmployeeAdded
 }: OrganizationFormProps) {
+    const { getToken } = useAuth();
     const firstName = useFormInput();
     const lastName = useFormInput();
     const role = useFormInput();
@@ -42,11 +44,12 @@ export function OrganizationForm({
             return false;
         }
 
+        const token = await getToken();
+        if (!token) throw new Error("Please sign in first.");
         await addOrganizationEmployee(
             firstName.value,
             lastName.value,
-            role.value
-        );
+            role.value, token);
 
         firstName.reset();
         lastName.reset();

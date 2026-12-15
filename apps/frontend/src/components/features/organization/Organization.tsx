@@ -1,3 +1,4 @@
+﻿import { AuthenticatedForm } from "../AuthenticatedForm";
 import { useEffect, useState } from "react";
 import { getRoles } from "../../../repositories/organizationRepo";
 import type { Role } from "../../../types/role";
@@ -35,10 +36,10 @@ export function Organization() {
             {loading && <p>Loading roles...</p>}
             {error && <p role="alert">{error}</p>}
 
-            <OrganizationForm
+            <AuthenticatedForm><OrganizationForm
                 roles={roles}
                 onEmployeeAdded={refreshRoles}
-            />
+            /></AuthenticatedForm>
 
             <table className={styles.table}>
                 <tbody>

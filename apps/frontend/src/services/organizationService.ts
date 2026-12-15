@@ -1,4 +1,4 @@
-import type { Role } from "../types/role";
+﻿import type { Role } from "../types/role";
 import {
     createOrganizationEmployee
 } from "../repositories/organizationRepo";
@@ -38,11 +38,9 @@ export function validateOrganizationEmployee(
 export async function addOrganizationEmployee(
     firstName: string,
     lastName: string,
-    roleTitle: string
-): Promise<Role> {
+    roleTitle: string, token: string): Promise<Role> {
     return createOrganizationEmployee(
         firstName,
         lastName,
-        roleTitle
-    );
+        roleTitle, token);
 }
