@@ -1,4 +1,4 @@
-import {
+﻿import {
     createEmployee,
     getDepartments,
     getEmployeesByDepartment
@@ -12,7 +12,7 @@ export function listEmployees(departmentName: string) {
     return getEmployeesByDepartment(departmentName);
 }
 
-export function addEmployee(
+export async function addEmployee(
     firstName: string,
     lastName: string,
     departmentName: string
@@ -32,7 +32,7 @@ export function addEmployee(
 
     if (
         typeof departmentName !== "string" ||
-        !getDepartments().some(d => d.name === departmentName)
+        !(await getDepartments()).some(d => d.name === departmentName)
     ) {
         throw new Error("Please select a valid department.");
     }

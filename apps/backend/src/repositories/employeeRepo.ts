@@ -1,47 +1,32 @@
+﻿import { prisma } from "../prisma";
 
-import departmentData from "../data/departments";
-import type { Department } from "../types/department";
-import type { Employee } from "../types/employee";
-
-// Repository-managed temporary data storage
-let departments: Department[] = structuredClone(departmentData);
-
-// Retrieve all departments and their employees
-export function getDepartments(): Department[] {
-    return structuredClone(departments);
+export async function getDepartments() {
+    return prisma.department.findMany({
+        include: { employees: true },
+        orderBy: { id: "asc" }
+    });
 }
 
-// Retrieve employees belonging to a department
-export function getEmployeesByDepartment(
-    departmentName: string
-): Employee[] {
-    const department = departments.find(
-        d => d.name === departmentName
-    );
-
-    return structuredClone(department?.employees ?? []);
+export async function getEmployeesByDepartment(departmentName: string) {
+    return prisma.employee.findMany({
+        where: {
+            department: { name: departmentName }
+        }
+    });
 }
 
-// Create a new employee in the selected department
-export function createEmployee(
+export async function createEmployee(
     firstName: string,
     lastName: string,
     departmentName: string
-): Employee {
-    const department = departments.find(
-        d => d.name === departmentName
-    );
-
-    if (!department) {
-        throw new Error("Department does not exist.");
-    }
-
-    const employee: Employee = {
-        firstName: firstName.trim(),
-        lastName: lastName.trim()
-    };
-
-    department.employees.push(employee);
-
-    return structuredClone(employee);
+) {
+    return prisma.employee.create({
+        data: {
+            firstName: firstName.trim(),
+            lastName: lastName.trim(),
+            department: {
+                connect: { name: departmentName }
+            }
+        }
+    });
 }

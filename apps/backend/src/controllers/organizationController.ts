@@ -1,17 +1,17 @@
-import type { Request, Response } from "express";
+﻿import type { Request, Response } from "express";
 import {
     listRoles,
     addOrganizationEmployee
 } from "../services/organizationService";
 
-export function getRoles(
+export async function getRoles(
     _req: Request,
     res: Response
 ) {
-    res.json(listRoles());
+    res.json(await listRoles());
 }
 
-export function createOrganizationEmployee(
+export async function createOrganizationEmployee(
     req: Request,
     res: Response
 ) {
@@ -22,7 +22,7 @@ export function createOrganizationEmployee(
             roleTitle
         } = req.body ?? {};
 
-        const role = addOrganizationEmployee(
+        const role = await addOrganizationEmployee(
             firstName,
             lastName,
             roleTitle

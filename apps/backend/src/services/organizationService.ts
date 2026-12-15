@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+﻿import { randomUUID } from "node:crypto";
 import {
     getRoles,
     createRole,
@@ -9,7 +9,7 @@ export function listRoles() {
     return getRoles();
 }
 
-export function addOrganizationEmployee(
+export async function addOrganizationEmployee(
     firstName: string,
     lastName: string,
     roleTitle: string
@@ -36,7 +36,7 @@ export function addOrganizationEmployee(
 
     const title = roleTitle.trim();
 
-    const matchingRoles = getRoles().filter(
+    const matchingRoles = (await getRoles()).filter(
         r => r.title.toLowerCase() === title.toLowerCase()
     );
 
