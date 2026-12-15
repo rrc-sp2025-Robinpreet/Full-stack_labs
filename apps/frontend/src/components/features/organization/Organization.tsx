@@ -1,22 +1,44 @@
-
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { getRoles } from "../../../repositories/organizationRepo";
 import type { Role } from "../../../types/role";
 import { OrganizationForm } from "./OrganizationForm";
 import styles from "../Features.module.css";
 
 export function Organization() {
-    const [roles, setRoles] = useState<Role[]>(() => getRoles());
+    const [roles, setRoles] = useState<Role[]>([]);
+    const [error, setError] = useState("");
+    const [loading, setLoading] = useState(true);
 
-    const refreshRoles = () => {
-        setRoles(getRoles());
+    const refreshRoles = async () => {
+        try {
+            setError("");
+            setRoles(await getRoles());
+        } catch (err) {
+            setError(
+                err instanceof Error
+                    ? err.message
+                    : "Unable to load roles."
+            );
+        } finally {
+            setLoading(false);
+        }
     };
+
+    useEffect(() => {
+        void refreshRoles();
+    }, []);
 
     return (
         <section>
             <h1>Leadership and Management</h1>
 
-            <OrganizationForm onEmployeeAdded={refreshRoles} />
+            {loading && <p>Loading roles...</p>}
+            {error && <p role="alert">{error}</p>}
+
+            <OrganizationForm
+                roles={roles}
+                onEmployeeAdded={refreshRoles}
+            />
 
             <table className={styles.table}>
                 <tbody>

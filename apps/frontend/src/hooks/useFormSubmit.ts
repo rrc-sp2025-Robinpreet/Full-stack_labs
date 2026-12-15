@@ -1,22 +1,28 @@
-
 import { useState } from "react";
 import type { FormEvent } from "react";
 
 export function useFormSubmit(
-    submitCallback: () => boolean,
-    onSuccess?: () => void
+    submitCallback: () => boolean | Promise<boolean>,
+    onSuccess?: () => void | Promise<void>
 ) {
     const [error, setError] = useState("");
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
-    const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    const handleSubmit = async (
+        event: FormEvent<HTMLFormElement>
+    ) => {
         event.preventDefault();
+
+        if (isSubmitting) return;
+
         setError("");
+        setIsSubmitting(true);
 
         try {
-            const success = submitCallback();
+            const success = await submitCallback();
 
             if (success) {
-                onSuccess?.();
+                await onSuccess?.();
             }
         } catch (err) {
             setError(
@@ -24,11 +30,14 @@ export function useFormSubmit(
                     ? err.message
                     : "Unable to submit the form."
             );
+        } finally {
+            setIsSubmitting(false);
         }
     };
 
     return {
         handleSubmit,
-        error
+        error,
+        isSubmitting
     };
 }

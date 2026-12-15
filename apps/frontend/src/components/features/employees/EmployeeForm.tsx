@@ -1,5 +1,6 @@
-import { getDepartments } from "../../../repositories/employeeRepo";
+import { useState } from "react";
 import type { FormEvent } from "react";
+import type { Department } from "../../../types/department";
 import { useFormInput } from "../../../hooks/useFormInput";
 import {
     addEmployee,
@@ -7,37 +8,53 @@ import {
 } from "../../../services/employeeService";
 
 type EmployeeFormProps = {
-    onEmployeeAdded: () => void;
+    departments: Department[];
+    onEmployeeAdded: () => Promise<void>;
 };
 
-export function EmployeeForm({ onEmployeeAdded }: EmployeeFormProps) {
+export function EmployeeForm({
+    departments,
+    onEmployeeAdded
+}: EmployeeFormProps) {
     const firstName = useFormInput();
     const lastName = useFormInput();
     const department = useFormInput();
 
-    const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+    const [isSubmitting, setIsSubmitting] = useState(false);
+
+    const handleSubmit = async (
+        e: FormEvent<HTMLFormElement>
+    ) => {
         e.preventDefault();
+
+        if (isSubmitting) return;
 
         const errors = validateEmployee(
             firstName.value,
             department.value,
-            getDepartments()
+            departments
         );
 
         const firstNameValid = firstName.validate(
-            () => errors.filter(error => error.includes("First name"))
+            () => errors.filter(error =>
+                error.includes("First name")
+            )
         );
 
         const departmentValid = department.validate(
-            () => errors.filter(error => error.includes("department"))
+            () => errors.filter(error =>
+                error.includes("department")
+            )
         );
 
         if (!firstNameValid || !departmentValid) {
             return;
         }
 
+        setIsSubmitting(true);
+
         try {
-            addEmployee(
+            await addEmployee(
                 firstName.value,
                 lastName.value,
                 department.value
@@ -47,13 +64,15 @@ export function EmployeeForm({ onEmployeeAdded }: EmployeeFormProps) {
             lastName.reset();
             department.reset();
 
-            onEmployeeAdded();
+            await onEmployeeAdded();
         } catch (error) {
             department.validate(() => [
                 error instanceof Error
                     ? error.message
                     : "Unable to add employee."
             ]);
+        } finally {
+            setIsSubmitting(false);
         }
     };
 
@@ -91,18 +110,22 @@ export function EmployeeForm({ onEmployeeAdded }: EmployeeFormProps) {
                         onChange={e => department.setValue(e.target.value)}
                     >
                         <option value="">Select Department</option>
-                        {getDepartments().map(d => (
+
+                        {departments.map(d => (
                             <option key={d.name} value={d.name}>
                                 {d.name}
                             </option>
                         ))}
                     </select>
+
                     {department.messages.map((message, index) => (
                         <p key={index}>{message}</p>
                     ))}
                 </div>
 
-                <button type="submit">Add Employee</button>
+                <button type="submit" disabled={isSubmitting}>
+                    {isSubmitting ? "Adding..." : "Add Employee"}
+                </button>
             </form>
         </section>
     );

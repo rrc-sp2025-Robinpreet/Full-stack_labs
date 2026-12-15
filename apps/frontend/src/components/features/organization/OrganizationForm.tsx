@@ -1,25 +1,29 @@
 import { useFormInput } from "../../../hooks/useFormInput";
 import { useFormSubmit } from "../../../hooks/useFormSubmit";
+import type { Role } from "../../../types/role";
 import {
     addOrganizationEmployee,
     validateOrganizationEmployee
 } from "../../../services/organizationService";
 
 interface OrganizationFormProps {
-    onEmployeeAdded: () => void;
+    roles: Role[];
+    onEmployeeAdded: () => Promise<void>;
 }
 
 export function OrganizationForm({
+    roles,
     onEmployeeAdded
 }: OrganizationFormProps) {
     const firstName = useFormInput();
     const lastName = useFormInput();
     const role = useFormInput();
 
-    const submitOrganizationEmployee = (): boolean => {
+    const submitOrganizationEmployee = async (): Promise<boolean> => {
         const errors = validateOrganizationEmployee(
             firstName.value,
-            role.value
+            role.value,
+            roles
         );
 
         const isFirstNameValid = firstName.validate(
@@ -38,7 +42,7 @@ export function OrganizationForm({
             return false;
         }
 
-        addOrganizationEmployee(
+        await addOrganizationEmployee(
             firstName.value,
             lastName.value,
             role.value
@@ -51,7 +55,7 @@ export function OrganizationForm({
         return true;
     };
 
-    const { handleSubmit, error } = useFormSubmit(
+    const { handleSubmit, error, isSubmitting } = useFormSubmit(
         submitOrganizationEmployee,
         onEmployeeAdded
     );
@@ -104,7 +108,9 @@ export function OrganizationForm({
 
             {error && <p role="alert">{error}</p>}
 
-            <button type="submit">Add Employee</button>
+            <button type="submit" disabled={isSubmitting}>
+                {isSubmitting ? "Adding..." : "Add Employee"}
+            </button>
         </form>
     );
 }
